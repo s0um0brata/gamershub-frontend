@@ -356,3 +356,211 @@
 .register-page + .store-footer {
   margin-top: 0;
 }
+
+/* =========================================
+   REGISTRATION LOADING SCREEN
+========================================= */
+
+.register-loading-screen {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 25px 5px;
+  animation: registerFadeIn 0.4s ease;
+}
+
+.register-loader-icon {
+  width: 76px;
+  height: 76px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #c084fc;
+  background: rgba(168, 85, 247, 0.12);
+  border: 1px solid rgba(168, 85, 247, 0.25);
+  border-radius: 22px;
+  margin-bottom: 25px;
+}
+
+.register-loader-ring {
+  position: absolute;
+  inset: -6px;
+  border: 2px solid transparent;
+  border-top-color: #a855f7;
+  border-right-color: #7c3aed;
+  border-radius: 26px;
+  animation: registerRotate 1.5s linear infinite;
+}
+
+.register-loading-screen h1 {
+  font-size: 25px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  color: var(--text-primary, #ffffff);
+}
+
+.register-loader-description {
+  max-width: 370px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text-secondary, #a1a1aa);
+  margin-bottom: 30px;
+}
+
+/* Skeleton shimmer */
+
+.register-skeleton {
+  width: 100%;
+  max-width: 340px;
+  padding: 18px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(168, 85, 247, 0.12);
+  margin-bottom: 25px;
+}
+
+.skeleton-line {
+  height: 11px;
+  border-radius: 20px;
+  margin-bottom: 13px;
+  background: linear-gradient(
+    90deg,
+    rgba(168, 85, 247, 0.08) 25%,
+    rgba(192, 132, 252, 0.24) 50%,
+    rgba(168, 85, 247, 0.08) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.6s ease-in-out infinite;
+}
+
+.skeleton-title {
+  width: 65%;
+  height: 15px;
+}
+
+.skeleton-text {
+  width: 100%;
+}
+
+.skeleton-text.short {
+  width: 72%;
+  margin-bottom: 0;
+}
+
+/* Animated progress bar */
+
+.register-progress-track {
+  width: 100%;
+  max-width: 340px;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: rgba(168, 85, 247, 0.12);
+  margin-bottom: 18px;
+}
+
+.register-progress-bar {
+  width: 40%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #7c3aed, #c084fc);
+  animation: registerProgress 1.8s ease-in-out infinite;
+}
+
+.register-loader-status {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #c084fc;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 22px;
+}
+
+.register-spinner {
+  animation: registerRotate 1.2s linear infinite;
+}
+
+/* Informational message */
+
+.register-loader-notice {
+  width: 100%;
+  max-width: 370px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  text-align: left;
+  padding: 13px 15px;
+  border: 1px solid rgba(168, 85, 247, 0.18);
+  background: rgba(168, 85, 247, 0.07);
+  border-radius: 10px;
+  color: var(--text-secondary, #a1a1aa);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.register-loader-notice svg {
+  flex-shrink: 0;
+  color: #a78bfa;
+  margin-top: 1px;
+}
+
+/* Animations */
+
+@keyframes registerRotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes skeletonShimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes registerProgress {
+  0% {
+    transform: translateX(-110%);
+  }
+  50% {
+    transform: translateX(110%);
+  }
+  100% {
+    transform: translateX(280%);
+  }
+}
+
+@keyframes registerFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Mobile responsiveness */
+
+@media (max-width: 480px) {
+  .register-loading-screen {
+    padding: 20px 0;
+  }
+
+  .register-loading-screen h1 {
+    font-size: 21px;
+  }
+
+  .register-loader-description {
+    font-size: 13px;
+  }
+
+  .register-loader-notice {
+    font-size: 11px;
+  }
+}
