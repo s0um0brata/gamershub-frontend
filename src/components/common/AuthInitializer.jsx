@@ -47,7 +47,7 @@ function AuthInitializer({ children }) {
           <div className="auth-loader-notice">
             <ShieldCheck size={18} />
             <span>
-              Session restoration may take up to 10 seconds due free backend service. Please don't
+              Session restoration may take up to 30 seconds due to free backend service. Please don't
               refresh or close this page.
             </span>
           </div>
