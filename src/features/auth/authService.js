@@ -5,6 +5,14 @@ const login = async (credentials) => {
   return response.data;
 };
 
+const googleAuth = async (credential) => {
+  const response = await api.post("/auth/google", {
+    credential,
+  });
+
+  return response.data;
+};
+
 const register = async (userData) => {
   const response = await api.post("/auth/register", userData);
   return response.data;
@@ -47,6 +55,7 @@ const logout = async () => {
 
 const authService = {
   login,
+  googleAuth,
   register,
   refreshAccessToken,
   getCurrentUser,

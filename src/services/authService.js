@@ -14,6 +14,15 @@ const login = async (credentials) => {
   return response.data;
 };
 
+// Google Authentication
+const googleAuth = async (credential) => {
+  const response = await api.post("/auth/google", {
+    credential,
+  });
+
+  return response.data;
+};
+
 // Logout user
 const logout = async () => {
   const response = await api.post("/users/logout");
@@ -24,7 +33,8 @@ const logout = async () => {
 const authService = {
   register,
   login,
-  logout
+  googleAuth,
+  logout,
 };
 
 export default authService;

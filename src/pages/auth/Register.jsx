@@ -1,9 +1,10 @@
-
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useDispatch } from "react-redux";
 import { Eye, EyeOff, Gamepad2, ShieldCheck, LoaderCircle } from "lucide-react";
 
 import authService from "../../services/authService.js";
+import { googleAuthUser } from "../../features/auth/authThunks.js";
 
 import "../../styles/register.css";
 import StoreNavbar from "../store/StoreNavbar.jsx";
@@ -11,6 +12,9 @@ import StoreFooter from "../store/StoreFooter.jsx";
 
 function Register() {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const googleButtonRef = useRef(null);
+  const [googleLoading, setGoogleLoading] = useState(false);
 
   const [formData, setFormData] = useState({
     fullName: "",
@@ -22,6 +26,63 @@ function Register() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+
+  useEffect(() => {
+    const initializeGoogleSignIn = () => {
+      if (!window.google || !googleButtonRef.current) {
+        return;
+      }
+
+      window.google.accounts.id.initialize({
+        client_id:
+          "228186806034-umgckj6f3nj7n5qtkd8tb5uu6vfohm5q.apps.googleusercontent.com",
+
+        callback: async (response) => {
+          if (!response.credential) {
+            setError("Google authentication failed. Please try again.");
+            return;
+          }
+
+          setError("");
+          setSuccess("");
+          setGoogleLoading(true);
+
+          try {
+            await dispatch(googleAuthUser(response.credential)).unwrap();
+
+            setSuccess("Google sign-up successful!");
+
+            navigate("/");
+          } catch (error) {
+            setError(
+              typeof error === "string"
+                ? error
+                : "Google authentication failed. Please try again.",
+            );
+          } finally {
+            setGoogleLoading(false);
+          }
+        },
+      });
+
+      window.google.accounts.id.renderButton(googleButtonRef.current, {
+        theme: "filled_black",
+        size: "large",
+        shape: "rectangular",
+        text: "signup_with",
+        width: 320,
+      });
+    };
+
+    const checkGoogleLibrary = setInterval(() => {
+      if (window.google) {
+        clearInterval(checkGoogleLibrary);
+        initializeGoogleSignIn();
+      }
+    }, 100);
+
+    return () => clearInterval(checkGoogleLibrary);
+  }, [dispatch, navigate]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -50,7 +111,7 @@ function Register() {
     } catch (error) {
       setError(
         error.response?.data?.message ||
-          "Registration failed. Please try again."
+          "Registration failed. Please try again.",
       );
     } finally {
       setLoading(false);
@@ -63,7 +124,6 @@ function Register() {
 
       <div className="register-page">
         <div className="register-card">
-
           {loading ? (
             <div className="register-loading-screen" aria-live="polite">
               <div className="register-loader-icon">
@@ -74,8 +134,8 @@ function Register() {
               <h1>Creating Your Account</h1>
 
               <p className="register-loader-description">
-                We're setting up your GamersHub account.
-                Please stay with us while we complete the process.
+                We're setting up your GamersHub account. Please stay with us
+                while we complete the process.
               </p>
 
               <div className="register-skeleton">
@@ -96,8 +156,9 @@ function Register() {
               <div className="register-loader-notice">
                 <ShieldCheck size={17} />
                 <span>
-                  Account creation may take up to 2 minutes and 10 seconds due to free backend service.
-                  Please don't refresh or close this page.
+                  Account creation may take up to 2 minutes and 10 seconds due
+                  to free backend service. Please don't refresh or close this
+                  page.
                 </span>
               </div>
             </div>
@@ -156,11 +217,7 @@ function Register() {
                       onClick={() => setShowPassword((prev) => !prev)}
                       className="password-toggle"
                     >
-                      {showPassword ? (
-                        <EyeOff size={18} />
-                      ) : (
-                        <Eye size={18} />
-                      )}
+                      {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                     </button>
                   </div>
                 </div>
@@ -172,7 +229,21 @@ function Register() {
                   {loading ? "Creating Account..." : "Create Account"}
                 </button>
               </form>
+              {/* Google Sign-Up */}
+              <div className="register-divider">
+                <span>OR</span>
+              </div>
 
+              <div className="google-signup-container">
+                <div ref={googleButtonRef}></div>
+
+                {googleLoading && (
+                  <p className="google-loading-text">
+                    <LoaderCircle size={16} className="register-spinner" />
+                    Signing up with Google...
+                  </p>
+                )}
+              </div>
               <p className="register-footer">
                 Already have an account? <Link to="/login">Sign In</Link>
               </p>

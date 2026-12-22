@@ -28,6 +28,32 @@ export const loginUser = createAsyncThunk(
   },
 );
 
+export const googleAuthUser = createAsyncThunk(
+  "auth/googleAuth",
+  async (credential, { rejectWithValue }) => {
+    try {
+      const response = await authService.googleAuth(credential);
+
+      const { user, accessToken } = response.data || {};
+
+      if (!user || !accessToken) {
+        return rejectWithValue(
+          "Invalid Google authentication response from the server.",
+        );
+      }
+
+      setAccessToken(accessToken);
+
+      return { user };
+    } catch (error) {
+      return rejectWithValue(
+        error.response?.data?.message ||
+          error.message ||
+          "Google authentication failed. Please try again.",
+      );
+    }
+  },
+);
 
 export const restoreSession = createAsyncThunk(
   "auth/restoreSession",
@@ -87,4 +113,3 @@ export const logoutUser = createAsyncThunk(
     }
   },
 );
-

@@ -1,6 +1,11 @@
 import { createSlice } from "@reduxjs/toolkit";
 
-import { loginUser, restoreSession, logoutUser } from "./authThunks.js";
+import {
+  loginUser,
+  restoreSession,
+  logoutUser,
+  googleAuthUser,
+} from "./authThunks.js";
 
 const initialState = {
   user: null,
@@ -53,6 +58,22 @@ const authSlice = createSlice({
         state.error = action.payload || "Login failed.";
       })
 
+      // Google Authentication
+      .addCase(googleAuthUser.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(googleAuthUser.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.user = action.payload.user;
+        state.isAuthenticated = true;
+        state.error = null;
+      })
+      .addCase(googleAuthUser.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.payload || "Google authentication failed.";
+      })
+
       // Session restoration
       .addCase(restoreSession.pending, (state) => {
         state.isInitializing = true;
@@ -71,6 +92,7 @@ const authSlice = createSlice({
         state.isAuthenticated = false;
         state.isRestoring = false;
       })
+
       // Logout
       .addCase(logoutUser.pending, (state) => {
         state.isLoading = true;
